@@ -2341,6 +2341,16 @@
     "name": "jq-resolve-file-in-code-relative-to-base",
     "flow": {
       "type": "Jq",
+      "filter_code": "import \"flow-ld\" as fl; fl::resolve_file(\"x\")"
+    },
+    "expect": {
+      "result": "<tests>/x"
+    }
+  },
+  {
+    "name": "jq-deprecated-async-jq-library",
+    "flow": {
+      "type": "Jq",
       "filter_code": "import \"async-jq\" as aj; aj::resolve_file(\"x\")"
     },
     "expect": {

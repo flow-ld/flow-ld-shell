@@ -13,7 +13,7 @@
 # The whole flow is checked first: an invalid flow compiles to code failing
 # with a "flow" error.
 
-import "async-jq" as aj;
+import "flow-ld" as fl;
 
 def q: tostring | @sh;
 
@@ -109,12 +109,12 @@ def check:
 # ending a case pattern for the end of the substitution, so case patterns are
 # written with a leading "(" (POSIX allows it), as in `case x in (a) ...`.
 
-def path_of: aj::_resolve_path($base);
+def path_of: fl::_resolve_path($base);
 
 # A subflow is compiled to a compound command `( ... )`; where the runtime
 # needs to run it (Parallel, ForEach, Loop), it is wrapped in a shell function
 # named after the node's position ($id), unique within the compiled flow.
-def fname($id): "__aj_sub\($id)";
+def fname($id): "__fl_sub\($id)";
 
 def compile($id):
     def sub($i): "\($id)_\($i)";
@@ -123,66 +123,66 @@ def compile($id):
     elif .type == "Identity" then
         "( printf '%s\\n' \"$__in\" )"
     elif .type == "Get" then
-        "( __aj_get \(.input_id | q) )"
+        "( __fl_get \(.input_id | q) )"
     elif .type == "Error" then
         "( printf '%s\\n' \(.error | tojson | q); exit 1 )"
     elif .type == "Cascade" then
         "( " + ([.subflows | to_entries[] |
-            "__v=$( \(.value | compile(sub(.key))) ) || __aj_fail \"$__v\"; __in=$__v; "] | add // "") +
+            "__v=$( \(.value | compile(sub(.key))) ) || __fl_fail \"$__v\"; __in=$__v; "] | add // "") +
         "printf '%s\\n' \"$__in\" )"
     elif .type == "Sequence" then
         "( " + ([.subflows | to_entries[] |
-            "__v\(.key)=$( \(.value | compile(sub(.key))) ) || __aj_fail \"$__v\(.key)\"; "] | add // "") +
+            "__v\(.key)=$( \(.value | compile(sub(.key))) ) || __fl_fail \"$__v\(.key)\"; "] | add // "") +
         "printf '[%s]\\n' \"" + ([.subflows | keys[] | "$__v\(.)"] | join(",")) + "\" )"
     elif .type == "Parallel" then
         "( " + ([.subflows | to_entries[] | "\(fname(sub(.key)))() \(.value | compile(sub(.key)))\n"] | add // "") +
-        "__aj_parallel \(.preserve_order // false) " + ([.subflows | keys[] | fname(sub(.))] | join(" ")) + " )"
+        "__fl_parallel \(.preserve_order // false) " + ([.subflows | keys[] | fname(sub(.))] | join(" ")) + " )"
     elif .type == "Let" then
         (.assign | to_entries | sort_by(.key)) as $assign |
         "( " + ([$assign | to_entries[] |
-            "__a\(.key)=$( \(.value.value | compile(sub("a\(.key)"))) ) || __aj_fail \"$__a\(.key)\"; "] | add // "") +
-        "__scope=$(__aj_bind" + ([$assign | to_entries[] | " \(.value.key | q) \"$__a\(.key)\""] | add // "") +
-        ") || __aj_fail \"$__scope\"; " +
+            "__a\(.key)=$( \(.value.value | compile(sub("a\(.key)"))) ) || __fl_fail \"$__a\(.key)\"; "] | add // "") +
+        "__scope=$(__fl_bind" + ([$assign | to_entries[] | " \(.value.key | q) \"$__a\(.key)\""] | add // "") +
+        ") || __fl_fail \"$__scope\"; " +
         (.subflow | compile(sub("s"))) + " )"
     elif .type == "If" then
-        "( __c=$( \(.condition | compile(sub("c"))) ) || __aj_fail \"$__c\"; case \"$__c\" in (false|null) " +
+        "( __c=$( \(.condition | compile(sub("c"))) ) || __fl_fail \"$__c\"; case \"$__c\" in (false|null) " +
         ((.else // {type: "Identity"}) | compile(sub("e"))) + " ;; (*) " +
         (.then | compile(sub("t"))) + " ;; esac )"
     elif .type == "Switch" then
         reduce (.cases | to_entries | reverse[]) as $case
             ((.default // {type: "Identity"}) | compile(sub("d"));
-             "( __c=$( \($case.value.when | compile(sub("w\($case.key)"))) ) || __aj_fail \"$__c\"; " +
+             "( __c=$( \($case.value.when | compile(sub("w\($case.key)"))) ) || __fl_fail \"$__c\"; " +
              "case \"$__c\" in (false|null) \(.) ;; (*) \($case.value.do | compile(sub("d\($case.key)"))) ;; esac )")
     elif .type == "Try" then
         "( if __v=$( \(.subflow | compile(sub("s"))) ); then printf '%s\\n' \"$__v\"; " +
-        "else __in=$(__aj_error_value \"$__v\"); \(.catch | compile(sub("c"))); fi )"
+        "else __in=$(__fl_error_value \"$__v\"); \(.catch | compile(sub("c"))); fi )"
     elif .type == "ForEach" then
         "( \(fname(sub("s")))() \(.subflow | compile(sub("s")))\n" +
-        "__aj_for_each \(.parallel // false) \(.preserve_order // false) \(fname(sub("s"))) )"
+        "__fl_for_each \(.parallel // false) \(.preserve_order // false) \(fname(sub("s"))) )"
     elif .type == "Loop" then
         "( \(fname(sub("w")))() \(.while | compile(sub("w")))\n" +
         "\(fname(sub("s")))() \(.subflow | compile(sub("s")))\n" +
-        "__aj_loop \(fname(sub("w"))) \(fname(sub("s"))) )"
+        "__fl_loop \(fname(sub("w"))) \(fname(sub("s"))) )"
     elif .type == "Shell" then
-        "( __aj_shell \(.cmd | q) \(.input_format // "auto") \(.format // "auto") )"
+        "( __fl_shell \(.cmd | q) \(.input_format // "auto") \(.format // "auto") )"
     elif .type == "Fetch" then
-        if has("location") then "( __aj_fetch \(.location | path_of | q) \(.format // "auto") )"
-        else "( __aj_fetch_input \($base | q) \(.format // "auto") )" end
+        if has("location") then "( __fl_fetch \(.location | path_of | q) \(.format // "auto") )"
+        else "( __fl_fetch_input \($base | q) \(.format // "auto") )" end
     elif .type == "MakeFile" then
-        if has("location") then "( __aj_make_file \(.location | path_of | q) \(.input_format // "auto") )"
-        else "( __aj_make_file_named \($base | q) \(.input_format // "auto") )" end
+        if has("location") then "( __fl_make_file \(.location | path_of | q) \(.input_format // "auto") )"
+        else "( __fl_make_file_named \($base | q) \(.input_format // "auto") )" end
     elif .type == "Jq" then
         if has("filter_ref") then
             (.filter_ref | path_of) as $file |
-            "( __aj_jq \($file | q) '' \($file | aj::_dirname | q) )"
+            "( __fl_jq \($file | q) '' \($file | fl::_dirname | q) )"
         else
-            "( __aj_jq '' \(.filter_code | q) \($base | q) )"
+            "( __fl_jq '' \(.filter_code | q) \($base | q) )"
         end
     elif .type == "Exec" then
-        if has("flow_ref") then "( __aj_exec_file \(.flow_ref | path_of | q) )"
+        if has("flow_ref") then "( __fl_exec_file \(.flow_ref | path_of | q) )"
         elif has("flow") then
-            "( __scope=$(__aj_unbind flow) || __aj_fail \"$__scope\"; \(.flow | compile(sub("f"))) )"
-        else "( __aj_exec_named \($base | q) )" end
+            "( __scope=$(__fl_unbind flow) || __fl_fail \"$__scope\"; \(.flow | compile(sub("f"))) )"
+        else "( __fl_exec_named \($base | q) )" end
     else
         error("unexpected operator \(.type)")
     end;

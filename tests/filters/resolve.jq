@@ -1,2 +1,2 @@
-import "async-jq" as aj;
-[aj::resolve_file("./x.csv"), ("../data/y" | aj::resolve_file), aj::resolve_file("/etc/../tmp/q")]
+import "flow-ld" as fl;
+[fl::resolve_file("./x.csv"), ("../data/y" | fl::resolve_file), fl::resolve_file("/etc/../tmp/q")]

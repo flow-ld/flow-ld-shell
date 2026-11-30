@@ -1,8 +1,8 @@
-# async-jq specification
+# Flow-LD specification
 
 *Draft, version 0.2.*
 
-**async-jq** is a way of writing programs as **flows**: JSON descriptions of
+**Flow-LD** is a way of writing programs as **flows**: JSON descriptions of
 dataflow pipelines, whose building blocks run shell commands, read and write
 files, evaluate [jq](https://jqlang.github.io/jq/) filters and run other
 flows, including flows computed at run time. An *engine* executes them.
@@ -13,6 +13,10 @@ POSIX `sh` and jq. The test suite in [`tests/`](tests/) checks an
 implementation against this specification.
 
 Changes from version 0.1 are summarized at the [end](#changes-from-version-01).
+
+Flow-LD was called **async-jq** up to version 0.2.0. Only the names changed:
+the library is now `"flow-ld"` (see [Library](#library)), and the former
+name remains as a deprecated alias.
 
 ## Overview
 
@@ -301,14 +305,17 @@ re-raised by a Try's handler, are whatever value they give.
 
 ## Library
 
-Filters can use the async-jq library, a jq module:
+Filters can use the Flow-LD library, a jq module:
 
 ```jq
-import "async-jq" as aj;
+import "flow-ld" as fl;
 ```
 
 Importing it (rather than including it) is recommended, so that the uses of
-its functions are visible as such (`aj::shell(...)`).
+its functions are visible as such (`fl::shell(...)`).
+
+The library is also available under its former name, `"async-jq"`, which is
+deprecated.
 
 ### Paths and named inputs
 

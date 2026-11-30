@@ -1,8 +1,8 @@
-# async-jq specification
+# Flow-LD specification
 
-*Draft, version 0.2.*
+*Draft, version 0.3.*
 
-**async-jq** is a way of writing programs as **flows**: JSON descriptions of
+**Flow-LD** is a way of writing programs as **flows**: JSON descriptions of
 dataflow pipelines, whose building blocks run shell commands, read and write
 files, evaluate [jq](https://jqlang.github.io/jq/) filters and run other
 flows, including flows computed at run time. An *engine* executes them.
@@ -12,7 +12,11 @@ implementation. [`flow-ld-shell`](README.md) is an implementation based on
 POSIX `sh` and jq. The test suite in [`tests/`](tests/) checks an
 implementation against this specification.
 
-Changes from version 0.1 are summarized at the [end](#changes-from-version-01).
+Changes from earlier versions are summarized at the [end](#changes-from-version-02).
+Flow-LD was called **async-jq** up to version 0.2.
+
+While its version is 0.x, the specification may change incompatibly from one
+version to the next, and the forms it replaces are not kept.
 
 ## Overview
 
@@ -301,14 +305,14 @@ re-raised by a Try's handler, are whatever value they give.
 
 ## Library
 
-Filters can use the async-jq library, a jq module:
+Filters can use the Flow-LD library, a jq module:
 
 ```jq
-import "async-jq" as aj;
+import "flow-ld" as fl;
 ```
 
 Importing it (rather than including it) is recommended, so that the uses of
-its functions are visible as such (`aj::shell(...)`).
+its functions are visible as such (`fl::shell(...)`).
 
 ### Paths and named inputs
 
@@ -368,6 +372,17 @@ flow is the outcome of the run.
   the JSON values in the text), `lines`.
 - Giving named inputs to shell commands (e.g. as environment variables).
 - Filters as JSON (a JSON representation of jq programs) for Jq.
+
+## Changes from version 0.2
+
+Version 0.3 only renames the language from async-jq to Flow-LD:
+
+| 0.2 | 0.3 |
+|---|---|
+| async-jq | Flow-LD |
+| `import "async-jq" as aj;` | `import "flow-ld" as fl;` |
+
+The old library name is not kept.
 
 ## Changes from version 0.1
 

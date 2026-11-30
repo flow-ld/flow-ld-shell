@@ -1,8 +1,8 @@
-import "async-jq" as aj;
-[aj::constant(1), aj::identity, aj::get("x"), aj::error("e"), aj::sequence([]), aj::parallel([]; true),
- aj::let({x: aj::constant(1)}; aj::get("x")), aj::if_then_else(aj::identity; aj::constant(1); aj::constant(2)),
- aj::if_then(aj::identity; aj::constant(1)), aj::switch([{when: aj::identity, do: aj::identity}]),
- aj::try_catch(aj::identity; aj::identity), aj::for_each(aj::identity), aj::for_each(aj::identity; true; false),
- aj::loop(aj::identity; aj::identity), aj::shell("ls"), aj::shell("ls"; {format: "text"}), aj::fetch,
- aj::fetch("x.json"), aj::make_file, aj::make_file("out.txt"), aj::jq_ref("f.jq"), aj::jq_code("."),
- aj::exec, aj::exec_ref("f.json"), aj::exec_flow(aj::identity)]
+import "flow-ld" as fl;
+[fl::constant(1), fl::identity, fl::get("x"), fl::error("e"), fl::sequence([]), fl::parallel([]; true),
+ fl::let({x: fl::constant(1)}; fl::get("x")), fl::if_then_else(fl::identity; fl::constant(1); fl::constant(2)),
+ fl::if_then(fl::identity; fl::constant(1)), fl::switch([{when: fl::identity, do: fl::identity}]),
+ fl::try_catch(fl::identity; fl::identity), fl::for_each(fl::identity), fl::for_each(fl::identity; true; false),
+ fl::loop(fl::identity; fl::identity), fl::shell("ls"), fl::shell("ls"; {format: "text"}), fl::fetch,
+ fl::fetch("x.json"), fl::make_file, fl::make_file("out.txt"), fl::jq_ref("f.jq"), fl::jq_code("."),
+ fl::exec, fl::exec_ref("f.json"), fl::exec_flow(fl::identity)]

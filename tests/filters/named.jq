@@ -1,2 +1,2 @@
-import "async-jq" as aj;
-{var: $x, args: ($ARGS.named | del(.__async_jq)), lib: aj::named_input("x")}
+import "flow-ld" as fl;
+{var: $x, args: ($ARGS.named | del(.__flow_ld)), lib: fl::named_input("x")}

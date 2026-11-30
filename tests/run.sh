@@ -5,9 +5,9 @@
 #   pattern   only run the cases whose name contains it
 #
 # Environment:
-#   ASYNC_JQ  the command to test (default: ../bin/async-jq)
+#   FLOW_LD   the command to test (default: ../bin/flow-ld)
 #
-# Each case runs `async-jq --envelope [options] (--flow FLOW | FLOW_FILE)` in
+# Each case runs `flow-ld --envelope [options] (--flow FLOW | FLOW_FILE)` in
 # a copy of this directory and checks the final envelope. In the envelope, the absolute
 # path of this directory is replaced by "<tests>". The directory out/ is
 # emptied before the cases run, for the files they write.
@@ -17,7 +17,7 @@
 #   flow          the flow to run, given in place (relative paths are
 #                 relative to this directory)
 #   flow_file     or the flow document to run
-#   options       (optional) array of extra options for async-jq
+#   options       (optional) array of extra options for flow-ld
 #   env           (optional) object of environment variables to set
 #   stdin         (optional) JSON value given (as text) on stdin
 #   stdin_jq      (optional) jq expression whose value is given on stdin
@@ -32,7 +32,7 @@
 #                 (whole seconds, as measured by date +%s)
 
 cd "$(dirname "$0")" || exit 1
-ASYNC_JQ=${ASYNC_JQ:-$(pwd)/../bin/async-jq}
+FLOW_LD=${FLOW_LD:-$(pwd)/../bin/flow-ld}
 rm -rf out && mkdir out || exit 1
 
 PATTERN=$1
@@ -71,10 +71,10 @@ while [ "$i" -lt "$COUNT" ]; do
     fi
 
     # run, through env to set the case's environment variables:
-    #   env [VAR=VALUE]... $ASYNC_JQ --envelope [OPTION]... (--flow FLOW | FLOW_FILE)
-    eval "set -- $(printf '%s' "$TC" | jq -r --arg async_jq "$ASYNC_JQ" '
+    #   env [VAR=VALUE]... $FLOW_LD --envelope [OPTION]... (--flow FLOW | FLOW_FILE)
+    eval "set -- $(printf '%s' "$TC" | jq -r --arg flow_ld "$FLOW_LD" '
         [((.env // {}) | to_entries[] | "\(.key)=\(.value)"),
-         $async_jq, "--envelope", (.options // [])[],
+         $flow_ld, "--envelope", (.options // [])[],
          (if has("flow") then "--flow", (.flow | tojson) else .flow_file end)] | map(@sh) | join(" ")')"
     START=$(date +%s)
     env "$@" < "$TMP/stdin" > "$TMP/stdout" 2> "$TMP/stderr"

@@ -1,8 +1,8 @@
 #!/bin/sh
-# async-jq: runs an async-jq flow (see README.md and SPEC.md).
+# flow-ld: runs a Flow-LD flow (see README.md and SPEC.md).
 #
-# Usage: async-jq [options] <flow.json>
-#        async-jq [options] --flow JSON
+# Usage: flow-ld [options] <flow.json>
+#        flow-ld [options] --flow JSON
 #
 # Runs the flow in the given flow document (relative paths in it being
 # relative to the document's directory), or the flow given in place
@@ -86,7 +86,7 @@ while [ -L "$SELF" ]; do
         *) SELF=$(dirname "$SELF")/$LINK ;;
     esac
 done
-__aj_lib=$(CDPATH= cd -- "$(dirname "$SELF")/../lib" && pwd) || exit 1
+__fl_lib=$(CDPATH= cd -- "$(dirname "$SELF")/../lib" && pwd) || exit 1
 
 # JQ_LIBRARY_PATH: colon-separated, after the -L directories
 REST=$JQ_LIBRARY_PATH
@@ -102,32 +102,32 @@ done
 
 # jq search path of the filters: the library, the configured directories,
 # then jq's default search path
-__aj_search=$(jq -nr --arg lib "$__aj_lib" --arg dirs "$LIBRARY_DIRS" '
+__fl_search=$(jq -nr --arg lib "$__fl_lib" --arg dirs "$LIBRARY_DIRS" '
     [$lib] + ($dirs | split("\n") | map(select(. != ""))) + ["~/.jq", "$ORIGIN/../lib/jq", "$ORIGIN/../lib"] |
     map("-L " + @sh) | join(" ")') || exit 1
 
-__aj_tmp=$(mktemp -d) || exit 1
-trap 'rm -rf "$__aj_tmp"' EXIT
+__fl_tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$__fl_tmp"' EXIT
 trap 'exit 1' INT TERM HUP
 
-. "$__aj_lib/runtime.sh"
+. "$__fl_lib/runtime.sh"
 
 # the input goes to jq on stdin (it may be large), and must be one JSON value
 __in=$(printf '%s\n' "$INPUT" | jq -sc '
     if length != 1 then error("the input must be exactly one JSON value, got \(length)") else .[0] end') || usage
-__scope=$__aj_tmp/scope.json
+__scope=$__fl_tmp/scope.json
 printf '%s\n' "$NAMED" > "$__scope"
 
 if [ -n "$HAS_FLOW" ]; then
-    __script=$(printf '%s\n' "$FLOW" | __aj_parse json) || { echo "$0: invalid --flow: $__script" >&2; exit 1; }
-    __script=$(printf '%s\n' "$__script" | __aj_compile "$PWD") || exit 1
+    __script=$(printf '%s\n' "$FLOW" | __fl_parse json) || { echo "$0: invalid --flow: $__script" >&2; exit 1; }
+    __script=$(printf '%s\n' "$__script" | __fl_compile "$PWD") || exit 1
     OUTCOME=$(eval "$__script")
     STATUS=$?
 else
-    OUTCOME=$(__aj_exec_file "$(__aj_resolve "$PWD" "$1")")
+    OUTCOME=$(__fl_exec_file "$(__fl_resolve "$PWD" "$1")")
     STATUS=$?
 fi
-[ -n "$OUTCOME" ] || { OUTCOME=$(__aj_engine_error "the flow ended without an outcome"); STATUS=1; }
+[ -n "$OUTCOME" ] || { OUTCOME=$(__fl_engine_error "the flow ended without an outcome"); STATUS=1; }
 
 if [ "$STATUS" -ne 0 ]; then
     if [ -n "$ENVELOPE_OUTPUT" ]; then

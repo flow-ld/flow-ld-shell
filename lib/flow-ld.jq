@@ -1,6 +1,6 @@
-# async-jq library (see SPEC.md, "Library"), to be imported by filters:
+# Flow-LD library (see SPEC.md, "Library"), to be imported by filters:
 #
-#   import "async-jq" as aj;
+#   import "flow-ld" as fl;
 #
 # Public API: resolve_file, named_input, and the flow constructors. Names
 # starting with "_" are internal (used by the engine).
@@ -42,10 +42,10 @@ def _resolve_path($base):
 
 # ---------------------------------------------------------------------------
 # Context given by the engine to the filters it runs, as
-# --slurpfile __async_jq <file holding {"base": ..., "named": {...}}>
+# --slurpfile __flow_ld <file holding {"base": ..., "named": {...}}>
 
 def _context:
-    ($ARGS.named.__async_jq // error("no async-jq context: the filter must be run by the engine"))[0];
+    ($ARGS.named.__flow_ld // error("no Flow-LD context: the filter must be run by the engine"))[0];
 
 # absolute path of a file, relative to the filter's directory (or the base of
 # the Jq flow, for a filter given as code)

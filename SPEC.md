@@ -8,7 +8,7 @@ files, evaluate [jq](https://jqlang.github.io/jq/) filters and run other
 flows, including flows computed at run time. An *engine* executes them.
 
 This document describes flows and their meaning, independently of any
-implementation. [`async-jq-shell`](README.md) is an implementation based on
+implementation. [`flow-ld-shell`](README.md) is an implementation based on
 POSIX `sh` and jq. The test suite in [`tests/`](tests/) checks an
 implementation against this specification.
 

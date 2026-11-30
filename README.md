@@ -1,4 +1,4 @@
-# async-jq-shell
+# flow-ld-shell
 
 An engine for **async-jq flows**: JSON descriptions of dataflow pipelines,
 whose building blocks run shell commands, read and write files, evaluate
@@ -47,7 +47,7 @@ In a project, it can be installed with [jqpm](https://github.com/miguel76/jqpm),
 which links the command as `jq_modules/.bin/async-jq`:
 
 ```bash
-jqpm add miguel76/async-jq-shell@^0.2.0
+jqpm add miguel76/flow-ld-shell@^0.2.0
 jqpm exec async-jq flow.json      # or: jq_modules/.bin/async-jq -L jq_modules flow.json
 ```
 

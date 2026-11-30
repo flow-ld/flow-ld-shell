@@ -14,9 +14,9 @@ This repository contains:
 - [`tests/`](tests/): a test suite, usable to check any implementation.
 
 Flow-LD was called **async-jq** up to version 0.2.0, and this repository
-`async-jq-shell`. The old names still work but are deprecated: the command
-`async-jq` (a link to `flow-ld`), the library `import "async-jq" as aj;` (a
-link to the `flow-ld` module) and the test variable `ASYNC_JQ`.
+`async-jq-shell`. Version 0.3.0 renamed the command (`flow-ld`), the library
+(`import "flow-ld" as fl;`) and the test variable (`FLOW_LD`), without
+keeping the old names (see [Versioning](#versioning)).
 
 ```json
 {
@@ -52,7 +52,7 @@ In a project, it can be installed with [jqpm](https://github.com/miguel76/jqpm),
 which links the command as `jq_modules/.bin/flow-ld`:
 
 ```bash
-jqpm add miguel76/flow-ld-shell@^0.2.0
+jqpm add miguel76/flow-ld-shell@^0.3.0
 jqpm exec flow-ld flow.json      # or: jq_modules/.bin/flow-ld -L jq_modules flow.json
 ```
 
@@ -179,6 +179,14 @@ to its command, which must accept the options above, including `--envelope`.
 - Running the assignments of a `Let` concurrently (the spec allows it; they
   currently run in order).
 - A limit on the number of concurrent jobs for `Parallel` and `ForEach`.
+
+## Versioning
+
+Flow-LD and this engine are at 0.x versions. Until 1.0, **backward
+compatibility is not guaranteed**: any release may change the flow format,
+the library or the command line, with a new minor version (0.x.0), and no
+deprecated aliases or compatibility layers are kept. Users pin a version
+(e.g. with jqpm's lock file) and update their flows when they upgrade.
 
 ## License
 

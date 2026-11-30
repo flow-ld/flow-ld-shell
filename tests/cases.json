@@ -2348,16 +2348,6 @@
     }
   },
   {
-    "name": "jq-deprecated-async-jq-library",
-    "flow": {
-      "type": "Jq",
-      "filter_code": "import \"async-jq\" as aj; aj::resolve_file(\"x\")"
-    },
-    "expect": {
-      "result": "<tests>/x"
-    }
-  },
-  {
     "name": "jq-debug-passthrough",
     "flow": {
       "type": "Jq",

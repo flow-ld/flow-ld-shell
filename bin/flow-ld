@@ -1,6 +1,5 @@
 #!/bin/sh
 # flow-ld: runs a Flow-LD flow (see README.md and SPEC.md).
-# Also installed as async-jq, its deprecated former name.
 #
 # Usage: flow-ld [options] <flow.json>
 #        flow-ld [options] --flow JSON

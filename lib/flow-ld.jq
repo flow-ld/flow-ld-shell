@@ -2,9 +2,6 @@
 #
 #   import "flow-ld" as fl;
 #
-# Formerly called "async-jq": lib/async-jq.jq is a symlink to this file, so
-# that the deprecated `import "async-jq" as aj;` keeps working.
-#
 # Public API: resolve_file, named_input, and the flow constructors. Names
 # starting with "_" are internal (used by the engine).
 #

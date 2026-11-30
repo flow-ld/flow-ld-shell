@@ -20,5 +20,3 @@ jobs:
           ls -l /bin/sh
       - name: Run the test suite
         run: tests/run.sh
-      - name: Run some cases through the deprecated async-jq command
-        run: FLOW_LD="$PWD/bin/async-jq" tests/run.sh jq-

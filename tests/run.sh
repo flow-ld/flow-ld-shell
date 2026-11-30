@@ -6,7 +6,6 @@
 #
 # Environment:
 #   FLOW_LD   the command to test (default: ../bin/flow-ld)
-#   ASYNC_JQ  deprecated name of FLOW_LD, used if FLOW_LD is not set
 #
 # Each case runs `flow-ld --envelope [options] (--flow FLOW | FLOW_FILE)` in
 # a copy of this directory and checks the final envelope. In the envelope, the absolute
@@ -33,7 +32,7 @@
 #                 (whole seconds, as measured by date +%s)
 
 cd "$(dirname "$0")" || exit 1
-FLOW_LD=${FLOW_LD:-${ASYNC_JQ:-$(pwd)/../bin/flow-ld}}
+FLOW_LD=${FLOW_LD:-$(pwd)/../bin/flow-ld}
 rm -rf out && mkdir out || exit 1
 
 PATTERN=$1

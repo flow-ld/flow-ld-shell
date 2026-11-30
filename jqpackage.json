@@ -1,5 +1,5 @@
 {
-  "name": "async-jq-shell",
+  "name": "flow-ld-shell",
   "version": "0.2.0",
   "description": "async-jq flows: JSON dataflow pipelines of shell commands, files, jq filters and flows, run by an engine in POSIX sh and jq",
   "main": null,

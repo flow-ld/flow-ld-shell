@@ -1,4 +1,4 @@
-# flow-ld-shell
+# Flow-LD shell engine
 
 An engine for **Flow-LD flows**: JSON descriptions of dataflow pipelines,
 whose building blocks run shell commands, read and write files, evaluate
@@ -7,14 +7,14 @@ flows computed at run time by jq filters.
 
 This repository contains `flow-ld`, an engine implementing the
 [Flow-LD specification](https://github.com/flow-ld/spec) (version 0.3) in
-POSIX `sh` and jq. The `-shell` in the name leaves room for other
-implementations. The specification and its conformance suite are in
+POSIX `sh` and jq. Other engines may follow. The specification and its conformance suite are in
 [`flow-ld/spec`](https://github.com/flow-ld/spec).
 
-Flow-LD was called **async-jq** up to version 0.2.0, and this repository
-`miguel76/async-jq-shell`. It moved to the `flow-ld` organization in December
-2026, and in 0.3.1 the specification and the test suite moved to
-`flow-ld/spec`, with their history. Version 0.3.0 renamed the command (`flow-ld`), the library
+Flow-LD was called **async-jq** up to version 0.2.0. This repository was
+`miguel76/async-jq-shell`, then `miguel76/flow-ld-shell`; in December 2026 it
+moved to the `flow-ld` organization as `flow-ld/shell`, and in 0.3.1 the
+specification and the test suite moved to `flow-ld/spec`, with their
+history. Version 0.3.0 renamed the command (`flow-ld`), the library
 (`import "flow-ld" as fl;`) and the test variable (`FLOW_LD`), without
 keeping the old names (see [Versioning](#versioning)).
 
@@ -52,7 +52,7 @@ In a project, it can be installed with [jqpm](https://github.com/miguel76/jqpm),
 which links the command as `jq_modules/.bin/flow-ld`:
 
 ```bash
-jqpm add flow-ld/flow-ld-shell@^0.3.0
+jqpm add flow-ld/shell@^0.3.0
 jqpm exec flow-ld flow.json      # or: jq_modules/.bin/flow-ld -L jq_modules flow.json
 ```
 

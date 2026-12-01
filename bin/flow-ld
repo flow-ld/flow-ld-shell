@@ -1,5 +1,6 @@
 #!/bin/sh
-# flow-ld: runs a Flow-LD flow (see README.md and SPEC.md).
+# flow-ld: runs a Flow-LD flow (see README.md and the specification,
+# github.com/flow-ld/spec).
 #
 # Usage: flow-ld [options] <flow.json>
 #        flow-ld [options] --flow JSON

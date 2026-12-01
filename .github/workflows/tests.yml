@@ -1,9 +1,15 @@
 name: tests
 
+# Runs the conformance suite of the specification version this engine
+# implements (flow-ld/spec at the tag SPEC_VERSION).
+
 on:
   push:
     branches: [main]
   pull_request:
+
+env:
+  SPEC_VERSION: v0.3.0
 
 jobs:
   test:
@@ -14,9 +20,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the specification and its conformance suite
+        uses: actions/checkout@v4
+        with:
+          repository: flow-ld/spec
+          ref: ${{ env.SPEC_VERSION }}
+          path: spec
       - name: Show tool versions
         run: |
           jq --version
           ls -l /bin/sh
-      - name: Run the test suite
-        run: tests/run.sh
+      - name: Run the conformance suite
+        run: FLOW_LD="$PWD/bin/flow-ld" spec/tests/run.sh

@@ -5,16 +5,16 @@ whose building blocks run shell commands, read and write files, evaluate
 [jq](https://jqlang.github.io/jq/) filters, and run other flows, including
 flows computed at run time by jq filters.
 
-This repository contains:
-
-- [`SPEC.md`](SPEC.md): the Flow-LD specification, i.e. the flow format and
-  its meaning, independent of any implementation;
-- `flow-ld`: an engine implementing it in POSIX `sh` and jq (the `-shell`
-  in the name leaves room for other implementations);
-- [`tests/`](tests/): a test suite, usable to check any implementation.
+This repository contains `flow-ld`, an engine implementing the
+[Flow-LD specification](https://github.com/flow-ld/spec) (version 0.3) in
+POSIX `sh` and jq. The `-shell` in the name leaves room for other
+implementations. The specification and its conformance suite are in
+[`flow-ld/spec`](https://github.com/flow-ld/spec).
 
 Flow-LD was called **async-jq** up to version 0.2.0, and this repository
-`async-jq-shell`. Version 0.3.0 renamed the command (`flow-ld`), the library
+`miguel76/async-jq-shell`. It moved to the `flow-ld` organization in December
+2026, and in 0.3.1 the specification and the test suite moved to
+`flow-ld/spec`, with their history. Version 0.3.0 renamed the command (`flow-ld`), the library
 (`import "flow-ld" as fl;`) and the test variable (`FLOW_LD`), without
 keeping the old names (see [Versioning](#versioning)).
 
@@ -52,7 +52,7 @@ In a project, it can be installed with [jqpm](https://github.com/miguel76/jqpm),
 which links the command as `jq_modules/.bin/flow-ld`:
 
 ```bash
-jqpm add miguel76/flow-ld-shell@^0.3.0
+jqpm add flow-ld/flow-ld-shell@^0.3.0
 jqpm exec flow-ld flow.json      # or: jq_modules/.bin/flow-ld -L jq_modules flow.json
 ```
 
@@ -101,7 +101,7 @@ fl::cascade([
 ])
 ```
 
-See [`SPEC.md`](SPEC.md) for the operators and the library.
+See the [specification](https://github.com/flow-ld/spec/blob/v0.3.0/SPEC.md) for the operators and the library.
 
 ## Implementation notes
 
@@ -155,20 +155,19 @@ named inputs bound as `$name` variables (see above) and the options given to
 
 ## Tests
 
-```bash
-tests/run.sh            # all the cases
-tests/run.sh parallel   # the cases whose name contains "parallel"
-```
+The engine is tested with the conformance suite of the specification it
+implements, from [`flow-ld/spec`](https://github.com/flow-ld/spec) at the tag
+set in `.github/workflows/tests.yml` (`SPEC_VERSION`). To run it locally:
 
-The cases are in `tests/cases.json` (the format is described in
-`tests/run.sh`), with their filters in `tests/filters/`, flow documents in
-`tests/flows/`, data in `tests/data/` and jq modules (for the `-L` cases) in
-`tests/modules/`. To test another implementation of the spec, set `FLOW_LD`
-to its command, which must accept the options above, including `--envelope`.
+```bash
+git clone --branch v0.3.0 https://github.com/flow-ld/spec ../spec
+FLOW_LD="$PWD/bin/flow-ld" ../spec/tests/run.sh            # all the cases
+FLOW_LD="$PWD/bin/flow-ld" ../spec/tests/run.sh parallel   # the cases whose name contains "parallel"
+```
 
 ## Possible improvements
 
-- `FunctionCall`, functions and modules (see SPEC.md, "Future extensions").
+- `FunctionCall`, functions and modules (see the specification, "Future extensions").
 - Module references in paths (e.g. to packages installed with jqpm), and
   remote resources (URLs) for `Fetch` and `Exec`.
 - A `bytes` format (base64-encoded strings) for binary data, `json_seq` and

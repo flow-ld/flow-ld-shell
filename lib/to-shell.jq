@@ -1,4 +1,5 @@
-# Compiles a flow (see SPEC.md) into POSIX shell code.
+# Compiles a flow (see the specification, github.com/flow-ld/spec) into POSIX
+# shell code.
 #
 # Input: the flow (a JSON value). Arguments:
 #   --arg base   absolute directory against which the flow's relative paths

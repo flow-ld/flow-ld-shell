@@ -1,4 +1,4 @@
-# Flow-LD library (see SPEC.md, "Library"), to be imported by filters:
+# Flow-LD library (see the specification, "Library"), to be imported by filters:
 #
 #   import "flow-ld" as fl;
 #
@@ -31,7 +31,7 @@ def _dirname:
 def _is_url: test("^[A-Za-z][A-Za-z0-9+.-]*://");
 
 # Resolves the path in input against the absolute directory $base (see
-# SPEC.md, "Paths"): URLs are kept as they are, absolute paths normalized,
+# the specification, "Paths"): URLs are kept as they are, absolute paths normalized,
 # relative paths made absolute.
 def _resolve_path($base):
     if type != "string" then error("invalid path: \(tojson)")

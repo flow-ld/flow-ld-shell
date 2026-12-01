@@ -189,4 +189,4 @@ deprecated aliases or compatibility layers are kept. Users pin a version
 
 ## License
 
-GPL-2.0, see [`LICENSE`](LICENSE).
+MIT, see [`LICENSE`](LICENSE). Versions up to 0.3.1 were published under GPL-2.0.

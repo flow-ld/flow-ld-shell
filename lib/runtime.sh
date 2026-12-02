@@ -41,7 +41,7 @@ __fl_tmpfile() {
 
 __fl_resolve() { # base path
     jq -nr -L "$__fl_lib" --arg base "$1" --arg path "$2" \
-        'import "flow-ld" as fl; $path | fl::_resolve_path($base)'
+        'import "paths" as path; $path | path::resolve($base)'
 }
 
 __fl_is_url() {

@@ -6,15 +6,17 @@ whose building blocks run shell commands, read and write files, evaluate
 flows computed at run time by jq filters.
 
 This repository contains `flow-ld`, an engine implementing the
-[Flow-LD specification](https://github.com/flow-ld/spec) (version 0.3) in
-POSIX `sh` and jq. Other engines may follow. The specification and its conformance suite are in
-[`flow-ld/spec`](https://github.com/flow-ld/spec).
+[Flow-LD specification](https://github.com/flow-ld/flow-ld-spec) (version 0.4) in POSIX `sh` and jq. Other
+engines may follow. The specification and its conformance suite are in
+[`flow-ld-spec`](https://github.com/flow-ld/flow-ld-spec); the jq library for writing filters and flows is
+[`flow-ld-jq`](https://github.com/flow-ld/flow-ld-jq).
 
 Flow-LD was called **async-jq** up to version 0.2.0. This repository was
 `miguel76/async-jq-shell`, then `miguel76/flow-ld-shell`; in December 2026 it
-moved to the `flow-ld` organization as `flow-ld/shell`, and in 0.3.1 the
-specification and the test suite moved to `flow-ld/spec`, with their
-history. Version 0.3.0 renamed the command (`flow-ld`), the library
+moved to the `flow-ld` organization (`flow-ld/flow-ld-shell`). In 0.3.1 the
+specification and the test suite moved to `flow-ld-spec`, with their
+history, and in 0.4.0 the jq library moved to `flow-ld-jq`: the engine no
+longer provides it (filters import it as a package). Version 0.3.0 renamed the command (`flow-ld`), the library
 (`import "flow-ld" as fl;`) and the test variable (`FLOW_LD`), without
 keeping the old names (see [Versioning](#versioning)).
 
@@ -52,7 +54,7 @@ In a project, it can be installed with [jqpm](https://github.com/miguel76/jqpm),
 which links the command as `jq_modules/.bin/flow-ld`:
 
 ```bash
-jqpm add flow-ld/shell@^0.3.0
+jqpm add flow-ld/flow-ld-shell@^0.4.0
 jqpm exec flow-ld flow.json      # or: jq_modules/.bin/flow-ld -L jq_modules flow.json
 ```
 
@@ -91,17 +93,19 @@ the jq filters go to stderr.
 ### Writing flows in jq
 
 Flows are plain JSON, so they can also be computed by jq filters (run with a
-`Jq` flow, then an `Exec`), using the constructors of the Flow-LD library:
+`Jq` flow, then an `Exec`), for instance using the constructors of the
+[`flow-ld-jq`](https://github.com/flow-ld/flow-ld-jq) library, installed with
+jqpm (`jqpm add flow-ld/flow-ld-jq`) and found through `jqpm exec` or `-L jq_modules`:
 
 ```jq
-import "flow-ld" as fl;
+import "flow-ld/flow-ld-jq" as fl;
 fl::cascade([
     fl::fetch("./data.json"),          # paths are made absolute
     fl::for_each(fl::jq_ref("./item.jq"); true; true)
 ])
 ```
 
-See the [specification](https://github.com/flow-ld/spec/blob/v0.3.0/SPEC.md) for the operators and the library.
+See the [specification](https://github.com/flow-ld/flow-ld-spec/blob/v0.4.0/SPEC.md) for the operators and the filter context.
 
 ## Implementation notes
 
@@ -134,15 +138,16 @@ See the [specification](https://github.com/flow-ld/spec/blob/v0.3.0/SPEC.md) for
 
 ### jq filters
 
-- Filters run with the jq search path: `lib/` (so that
-  `import "flow-ld" as fl;` always finds the library), then the `-L`
-  directories, then `JQ_LIBRARY_PATH`, then jq's default search path.
+- Filters run with the jq search path: the `-L` directories, then
+  `JQ_LIBRARY_PATH`, then jq's default search path. The engine's own `lib/`
+  is not on it.
 - Named inputs are bound as `$name` variables with `--argjson` when their
   JSON text is at most 100 KB, up to 1 MB in total (command-line arguments
-  are limited in size); all of them are available through
-  `fl::named_input(name)`, which reads them from a file. The library gets its
-  context (the filter's directory and the named inputs) as
+  are limited in size). All of them are in the filter's context (the
+  filter's directory and the named inputs, see the specification), given as
   `--slurpfile __flow_ld <file>`.
+- `lib/paths.jq` holds the engine's path functions; they duplicate those of
+  `flow-ld-jq`.
 
 ### Command-line size limits
 
@@ -156,13 +161,13 @@ named inputs bound as `$name` variables (see above) and the options given to
 ## Tests
 
 The engine is tested with the conformance suite of the specification it
-implements, from [`flow-ld/spec`](https://github.com/flow-ld/spec) at the tag
-set in `.github/workflows/tests.yml` (`SPEC_VERSION`). To run it locally:
+implements, from [`flow-ld-spec`](https://github.com/flow-ld/flow-ld-spec) at the tag set in
+`.github/workflows/tests.yml` (`SPEC_VERSION`). To run it locally:
 
 ```bash
-git clone --branch v0.3.0 https://github.com/flow-ld/spec ../spec
-FLOW_LD="$PWD/bin/flow-ld" ../spec/tests/run.sh            # all the cases
-FLOW_LD="$PWD/bin/flow-ld" ../spec/tests/run.sh parallel   # the cases whose name contains "parallel"
+git clone --branch v0.4.0 https://github.com/flow-ld/flow-ld-spec ../flow-ld-spec
+FLOW_LD="$PWD/bin/flow-ld" ../flow-ld-spec/tests/run.sh            # all the cases
+FLOW_LD="$PWD/bin/flow-ld" ../flow-ld-spec/tests/run.sh parallel   # the cases whose name contains "parallel"
 ```
 
 ## Possible improvements
@@ -183,7 +188,7 @@ FLOW_LD="$PWD/bin/flow-ld" ../spec/tests/run.sh parallel   # the cases whose nam
 
 Flow-LD and this engine are at 0.x versions. Until 1.0, **backward
 compatibility is not guaranteed**: any release may change the flow format,
-the library or the command line, with a new minor version (0.x.0), and no
+the filter context or the command line, with a new minor version (0.x.0), and no
 deprecated aliases or compatibility layers are kept. Users pin a version
 (e.g. with jqpm's lock file) and update their flows when they upgrade.
 

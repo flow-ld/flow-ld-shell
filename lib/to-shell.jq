@@ -1,4 +1,4 @@
-# Compiles a flow (see the specification, github.com/flow-ld/spec) into POSIX
+# Compiles a flow (see the specification, github.com/flow-ld/flow-ld-spec) into POSIX
 # shell code.
 #
 # Input: the flow (a JSON value). Arguments:
@@ -14,7 +14,7 @@
 # The whole flow is checked first: an invalid flow compiles to code failing
 # with a "flow" error.
 
-import "flow-ld" as fl;
+import "paths" as path;
 
 def q: tostring | @sh;
 
@@ -110,7 +110,7 @@ def check:
 # ending a case pattern for the end of the substitution, so case patterns are
 # written with a leading "(" (POSIX allows it), as in `case x in (a) ...`.
 
-def path_of: fl::_resolve_path($base);
+def path_of: path::resolve($base);
 
 # A subflow is compiled to a compound command `( ... )`; where the runtime
 # needs to run it (Parallel, ForEach, Loop), it is wrapped in a shell function
@@ -175,7 +175,7 @@ def compile($id):
     elif .type == "Jq" then
         if has("filter_ref") then
             (.filter_ref | path_of) as $file |
-            "( __fl_jq \($file | q) '' \($file | fl::_dirname | q) )"
+            "( __fl_jq \($file | q) '' \($file | path::dirname | q) )"
         else
             "( __fl_jq '' \(.filter_code | q) \($base | q) )"
         end

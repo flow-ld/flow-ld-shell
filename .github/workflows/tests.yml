@@ -1,7 +1,7 @@
 name: tests
 
 # Runs the conformance suite of the specification version this engine
-# implements (flow-ld/spec at the tag SPEC_VERSION).
+# implements (flow-ld/flow-ld-spec at the tag SPEC_VERSION).
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
   pull_request:
 
 env:
-  SPEC_VERSION: v0.3.0
+  SPEC_VERSION: v0.4.0
 
 jobs:
   test:
@@ -23,7 +23,7 @@ jobs:
       - name: Check out the specification and its conformance suite
         uses: actions/checkout@v4
         with:
-          repository: flow-ld/spec
+          repository: flow-ld/flow-ld-spec
           ref: ${{ env.SPEC_VERSION }}
           path: spec
       - name: Show tool versions
